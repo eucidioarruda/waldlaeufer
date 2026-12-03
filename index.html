@@ -215,8 +215,8 @@
     }
 
     .fox-life-icon {
-      width: 28px;
-      height: 28px;
+      width: 24px;
+      height: 24px;
       transition: transform 0.3s ease, opacity 0.3s ease, filter 0.3s ease;
     }
 
@@ -777,7 +777,7 @@
   <!-- SPIELFELD -->
   <canvas id="gameCanvas"></canvas>
 
-  <!-- OBERES HUD: LINKS BEENDEN & TEMPO | MITTE PUNKTE | RECHTS 4 FUCHS-LEBEN -->
+  <!-- OBERES HUD: LINKS BEENDEN & TEMPO | MITTE PUNKTE | RECHTS 5 FUCHS-LEBEN -->
   <div id="hudOverlay" class="hidden">
     <div class="hud-left">
       <button id="btnQuit" class="hud-pill btn-hud btn-quit" type="button">
@@ -812,7 +812,7 @@
     </div>
 
     <div class="hud-right">
-      <div id="foxLivesContainer" class="hud-pill lives-box" title="4 Fuchs-Leben"></div>
+      <div id="foxLivesContainer" class="hud-pill lives-box" title="5 Fuchs-Leben"></div>
 
       <button id="btnHudLeaderboard" class="hud-pill btn-hud btn-icon" type="button" aria-label="Bestenliste">
         <span>🏆</span>
@@ -822,7 +822,7 @@
 
   <!-- AKTIVE POWER-UP BANNER -->
   <div id="turboBanner" class="status-banner hidden">
-    ⚡ TURBO-TEMPO & MAGNET! (ACHTUNG: KEIN SCHUTZ!) ⚡
+    ⚡ EXTRA BESCHLEUNIGUNG & MAGNET! ⚡
   </div>
   <div id="doublePointsBanner" class="status-banner hidden">
     🌟 2x GLITZER-STERNBEERE AKTIV! 🌟
@@ -838,7 +838,7 @@
 
       <h1 class="game-title">WALDLÄUFER</h1>
       <p class="subtitle">
-        Du hast genau <strong>4 Fuchs-Leben</strong>! Springe über moosige Felsen, nutze den <strong>Doppelsprung</strong> über breite Bäche und sammle seltene Beeren!
+        Du hast genau <strong>5 Fuchs-Leben</strong>! Springe über moosige Felsen, nutze den <strong>Doppelsprung</strong> über breite Bäche und sammle seltene Beeren!
       </p>
 
       <div class="controls-grid">
@@ -887,7 +887,7 @@
       </div>
 
       <h2 style="font-size: 30px; font-weight: 900; margin-bottom: 4px;">Starker Lauf! 🦊</h2>
-      <p style="color: #94a3b8; font-size: 14px;">Alle 4 Fuchs-Leben wurden aufgebraucht.</p>
+      <p style="color: #94a3b8; font-size: 14px;">Alle 5 Fuchs-Leben wurden aufgebraucht.</p>
 
       <div class="stats-grid">
         <div class="stat-col">
@@ -1361,7 +1361,7 @@
       }
 
       // =======================================================================
-      // 3. FUCHS-KOPF LEBENSANZEIGE (STRENG 4 LEBEN OBEN RECHTS, KEINE HEILUNG)
+      // 3. FUCHS-KOPF LEBENSANZEIGE (STRENG 5 LEBEN OBEN RECHTS, KEINE HEILUNG)
       // =======================================================================
       function createFoxLifeSVG(active) {
         const earColor = active ? '#ea580c' : '#475569';
@@ -1392,6 +1392,7 @@
           html += createFoxLifeSVG(i < game.lives);
         }
         container.innerHTML = html;
+        container.setAttribute('aria-label', game.lives + ' von ' + game.maxLives + ' Fuchs-Leben');
       }
 
       // =======================================================================
@@ -1411,13 +1412,15 @@
         combo: 1,
         distancePx: 0,
         elapsedTime: 0,
-        lives: 4,
-        maxLives: 4,
+        lives: 5,
+        maxLives: 5,
+        forestStage: 0,
+        previewPatternPending: false,
+        turboGain: 0,
         recoveryBlinkTimer: 0, // 1.3s Blink-Schutz nach einem Treffer
         startSpeed: 460,
         baseSpeed: 460,
         currentSpeed: 460,
-        maxSpeed: 1380,
         maxMultiplierReached: 1.0,
         turboTimer: 0,        // Goldene Turbo-Nuss (4.5s Tempo + Magnet, OHNE Unverwundbarkeit!)
         doublePointsTimer: 0, // 2x Glitzer-Sternbeere (6s doppelte Punkte)
@@ -1544,7 +1547,10 @@
         game.combo = 1;
         game.distancePx = 0;
         game.elapsedTime = 0;
-        game.lives = 4;
+        game.lives = game.maxLives;
+        game.forestStage = 0;
+        game.previewPatternPending = false;
+        game.turboGain = 0;
         game.recoveryBlinkTimer = 0;
         game.startSpeed = 460;
         game.baseSpeed = 460;
@@ -1659,6 +1665,20 @@
         game.nextSpawnX = Math.max(game.nextSpawnX, treeX + 260);
       }
 
+      function spawnForestCombo(minGap, speedRatio) {
+        const rockX = game.nextSpawnX;
+        const rockWidth = 62;
+        const streamX = rockX + rockWidth + Math.max(300, game.currentSpeed * 0.62);
+        const streamWidth = 190 + Math.min(90, (speedRatio - 1) * 55);
+
+        game.obstacles.push(
+          { type: 'rock', x: rockX, width: rockWidth, height: 54 },
+          { type: 'stream', x: streamX, width: streamWidth, wavePhase: 0 }
+        );
+        spawnBerryArc(streamX + 40, groundY - 142, 2, 65, 26);
+        game.nextSpawnX = streamX + streamWidth + minGap;
+      }
+
       function spawnNextPattern() {
         const isSprint = game.waveMode === 'SPRINT';
         const speedRatio = game.baseSpeed / game.startSpeed;
@@ -1666,8 +1686,19 @@
         const minGap = (isSprint ? 275 : 350) * Math.max(0.95, speedRatio * 0.85);
         const maxGap = (isSprint ? 380 : 480) * Math.max(0.98, speedRatio * 0.9);
 
+        if (game.previewPatternPending) {
+          game.previewPatternPending = false;
+          spawnForestCombo(minGap, speedRatio);
+          return;
+        }
+
         if (game.nextSpawnX >= game.nextTreeX - 110) {
           spawnLandmarkTreeWithPowerUp();
+          return;
+        }
+
+        if (game.forestStage === 2 && Math.random() < 0.42) {
+          spawnForestCombo(minGap, speedRatio);
           return;
         }
 
@@ -1752,10 +1783,33 @@
       // =======================================================================
       // 6. UPDATE-SCHLEIFE
       // =======================================================================
+      const FOREST_PREVIEW_TIME = 120;
+      const NIGHT_FOREST_TIME = 240;
+
+      function updateForestStage() {
+        const stage = game.elapsedTime >= NIGHT_FOREST_TIME ? 2
+          : game.elapsedTime >= FOREST_PREVIEW_TIME ? 1 : 0;
+        if (stage === game.forestStage) return;
+
+        game.forestStage = stage;
+        game.previewPatternPending = true;
+        if (stage === 2) {
+          // Die nächste Kombination folgt erst nach einem freien Streckenabschnitt.
+          game.nextSpawnX = Math.max(game.nextSpawnX, fox.x + game.currentSpeed * 3);
+        }
+      }
+
+      function runningSpeed(elapsedTime, turboGain) {
+        const nightTime = Math.max(0, elapsedTime - NIGHT_FOREST_TIME);
+        return game.startSpeed + 330 * Math.log1p(elapsedTime / 30)
+          + 85 * Math.log1p(nightTime / 24) + turboGain;
+      }
+
       function update(dt) {
         if (game.state !== 'PLAYING') return;
 
         game.elapsedTime += dt;
+        updateForestStage();
 
         // Wechsel zwischen ruhigeren Wellen und intensiven Sprint-Wellen
         game.waveTimer += dt;
@@ -1772,10 +1826,10 @@
           }
         }
 
-        // Stetige Geschwindigkeitszunahme mit jedem Meter
-        const meterGain = game.distancePx * 0.028;
-        const timeGain = game.elapsedTime * 14.0;
-        game.baseSpeed = Math.min(game.maxSpeed, game.startSpeed + meterGain + timeGain);
+        // Das Tempo steigt auch nach dem Ende eines Turbo-Boosts weiter.
+        game.turboGain += Math.min(dt, Math.max(0, game.turboTimer)) * 14;
+        game.baseSpeed = runningSpeed(game.elapsedTime, game.turboGain);
+        game.currentSpeed = game.baseSpeed;
 
         if (game.recoveryBlinkTimer > 0) {
           game.recoveryBlinkTimer -= dt;
@@ -1793,7 +1847,6 @@
         // Goldene Turbo-Nuss (4.5s Tempo + Magnet, ABER VERWUNDBAR!)
         if (game.turboTimer > 0) {
           game.turboTimer -= dt;
-          game.currentSpeed = game.baseSpeed * 1.4;
           document.getElementById('turboBanner').classList.remove('hidden');
 
           if (Math.random() < 0.75) {
@@ -1813,8 +1866,6 @@
           if (game.turboTimer <= 0) {
             document.getElementById('turboBanner').classList.add('hidden');
           }
-        } else {
-          game.currentSpeed = game.baseSpeed;
         }
 
         const currentMultiplier = game.currentSpeed / game.startSpeed;
@@ -1918,7 +1969,7 @@
           }
         }
 
-        // Hindernis-Kollisionen (Streng 4 Leben – auch im Turbo verwundbar!)
+        // Hindernis-Kollisionen (Streng 5 Leben – auch im Turbo verwundbar!)
         for (let i = game.obstacles.length - 1; i >= 0; i--) {
           const obs = game.obstacles[i];
           obs.x -= moveStep;
@@ -2047,7 +2098,7 @@
         game.nextTreeX -= px;
       }
 
-      // 1 Leben abziehen; gibt true zurück, wenn alle 4 Leben weg sind
+      // 1 Leben abziehen; gibt true zurück, wenn alle 5 Leben weg sind
       function loseOneLife(isWater) {
         game.lives = Math.max(0, game.lives - 1);
         game.combo = 1;
@@ -2068,7 +2119,7 @@
         addFloatingText(
           fox.x + 25,
           fox.y - 72,
-          '💔 -1 LEBEN! (' + game.lives + '/4)',
+          '💔 -1 LEBEN! (' + game.lives + '/' + game.maxLives + ')',
           '#fda4af',
           20
         );
@@ -2190,10 +2241,11 @@
           ctx.translate(dx, dy);
         }
 
-        // Tageszeiten-Übergang gekoppelt an die steigende Geschwindigkeit
-        const speedProgress = Math.min(2, (game.baseSpeed - game.startSpeed) / 380);
+        const night = game.forestStage === 2;
+        const preview = game.forestStage === 1 && game.elapsedTime < FOREST_PREVIEW_TIME + 12;
+        const speedProgress = night ? 2 : Math.min(0.55, game.elapsedTime / 400);
         drawSkyAndAtmosphere(speedProgress);
-        drawParallaxTrees(speedProgress);
+        drawParallaxTrees(speedProgress, preview);
         drawWindStreaks();
         drawLandmarkTrees();
         drawGroundAndStreams();
@@ -2202,6 +2254,25 @@
         drawFox();
         drawParticlesAndTexts();
 
+        ctx.restore();
+        if (game.state === 'PLAYING') {
+          if (preview && game.elapsedTime < FOREST_PREVIEW_TIME + 5) {
+            drawForestAnnouncement('Glühwürmchen voraus!', '#fde047');
+          } else if (night && game.elapsedTime < NIGHT_FOREST_TIME + 5) {
+            drawForestAnnouncement('Du hast den Nachtwald erreicht!', '#a5f3fc');
+          }
+        }
+      }
+
+      function drawForestAnnouncement(message, color) {
+        ctx.save();
+        ctx.font = 'bold ' + Math.min(32, width / 15) + 'px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.lineWidth = 6;
+        ctx.strokeStyle = '#0f172a';
+        ctx.fillStyle = color;
+        ctx.strokeText(message, width / 2, height * 0.30);
+        ctx.fillText(message, width / 2, height * 0.30);
         ctx.restore();
       }
 
@@ -2249,7 +2320,7 @@
         }
       }
 
-      function drawParallaxTrees(phase) {
+      function drawParallaxTrees(phase, preview) {
         const farColor = phase > 1.2 ? '#0f172a' : (phase > 0.5 ? '#312e81' : '#15803d');
         ctx.fillStyle = farColor;
         const spacingFar = 160;
@@ -2282,12 +2353,12 @@
           ctx.fill();
         }
 
-        if (phase > 0.6) {
-          const ffAlpha = Math.min(0.95, (phase - 0.6) * 0.9);
+        if (phase > 0.6 || preview) {
+          const ffAlpha = preview ? 0.95 : Math.min(0.95, (phase - 0.6) * 0.9);
           for (let i = 0; i < game.fireflies.length; i++) {
             const ff = game.fireflies[i];
             ff.phase += 0.04;
-            const fx = (ff.x - game.bgOffsets[2] * 1.2 + width * 4) % width;
+            const fx = ((ff.x - game.bgOffsets[2] * 1.2) % width + width) % width;
             const fy = ff.y * groundY + Math.sin(ff.phase) * 14;
             const pulse = 0.5 + 0.5 * Math.sin(ff.phase * 2);
             ctx.fillStyle = 'rgba(250, 204, 21, ' + (ffAlpha * pulse) + ')';
@@ -2437,6 +2508,11 @@
           ctx.lineTo(obs.x + obs.width, groundY);
           ctx.closePath();
           ctx.fill();
+          if (game.forestStage === 2) {
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.stroke();
+          }
 
           ctx.fillStyle = '#94a3b8';
           ctx.beginPath();
