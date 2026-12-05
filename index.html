@@ -758,8 +758,16 @@
       }
     }
   </style>
-</head>
+<script src="teacher-control.js?v=1"></script>
+<style>
+#teacherPause{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:rgba(10,25,32,.92);padding:24px;text-align:center;touch-action:none}
+#teacherPause .pause-card{max-width:480px;background:#102e32;border:1px solid #34d399;border-radius:28px;padding:36px 26px;box-shadow:0 24px 80px #0008}
+#teacherPause h1{font-size:clamp(28px,6vw,42px);margin:14px 0}
+#teacherPause p{font-size:18px;line-height:1.55;color:#d1fae5}
+#teacherPause .pause-mark{font-size:48px;color:#fcd34d}
+</style></head>
 <body>
+<div id="teacherPause" role="status" aria-live="polite"><div class="pause-card"><span class="pause-mark" aria-hidden="true">Ⅱ</span><h1 id="teacherPauseTitle">Einen Moment …</h1><p id="teacherPauseText">Die Verbindung zur Lehrkraft wird geprüft.</p></div></div>
 
   <!-- QUERFORMAT-HINWEIS FÜR IPAD (HOCHFORMAT-SPERRE) -->
   <div id="orientationOverlay" class="hidden">
@@ -1443,6 +1451,24 @@
         lastTime: 0
       };
 
+      let teacherPauseView = '';
+      const teacherControl = new TeacherControl({onChange:renderTeacherPause});
+      function renderTeacherPause() {
+        const offline=teacherControl.failed||(teacherControl.ready&&Date.now()-teacherControl.checkedAt>8000);
+        const view=[teacherControl.blocked,offline,teacherControl.paused].join(':');
+        if(view===teacherPauseView)return;
+        teacherPauseView=view;
+        const overlay=document.getElementById('teacherPause');
+        overlay.classList.toggle('hidden',!teacherControl.blocked);
+        document.getElementById('teacherPauseTitle').textContent=offline?'Verbindung unterbrochen':teacherControl.paused?'Wir machen eine Pause':'Einen Moment …';
+        document.getElementById('teacherPauseText').textContent=offline?'Deine Runde wartet hier. Sobald die Verbindung wieder da ist, geht es weiter.':teacherControl.paused?'Schau bitte zu deiner Lehrkraft. Deine Runde bleibt genau hier stehen.':'Die Verbindung zur Lehrkraft wird geprüft.';
+      }
+      teacherControl.refresh();
+      setInterval(()=>teacherControl.refresh(),2000);
+      document.addEventListener('visibilitychange',()=>{if(!document.hidden){teacherControl.ready=false;renderTeacherPause();teacherControl.refresh();}});
+      window.addEventListener('focus',()=>teacherControl.refresh());
+      window.addEventListener('keydown',e=>{if(teacherControl.blocked&&['Space','ArrowUp','KeyW','Enter'].includes(e.code)){e.preventDefault();e.stopImmediatePropagation();}},true);
+
       const fox = {
         x: 130,
         y: groundY,
@@ -1539,6 +1565,7 @@
       // 5. SPIELSTART, SPRUNG & WELT-GENERATOR
       // =======================================================================
       function startGame() {
+        if (teacherControl.blocked) return;
         sound.init();
         resizeCanvas();
 
@@ -1596,6 +1623,7 @@
       }
 
       function performJump() {
+        if (teacherControl.blocked) return;
         if (game.state !== 'PLAYING') return;
         sound.init();
 
@@ -2778,7 +2806,8 @@
         const dt = Math.max(0, Math.min(0.05, (timestamp - game.lastTime) / 1000));
         game.lastTime = timestamp;
 
-        update(dt);
+        renderTeacherPause();
+        if (!teacherControl.blocked) update(dt);
         draw();
 
         requestAnimationFrame(gameLoop);
