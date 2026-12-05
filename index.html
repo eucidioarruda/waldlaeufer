@@ -758,7 +758,7 @@
       }
     }
   </style>
-<script src="teacher-control.js?v=1"></script>
+<script src="teacher-control.js?v=2"></script>
 <style>
 #teacherPause{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:rgba(10,25,32,.92);padding:24px;text-align:center;touch-action:none}
 #teacherPause .pause-card{max-width:480px;background:#102e32;border:1px solid #34d399;border-radius:28px;padding:36px 26px;box-shadow:0 24px 80px #0008}
@@ -1454,14 +1454,14 @@
       let teacherPauseView = '';
       const teacherControl = new TeacherControl({onChange:renderTeacherPause});
       function renderTeacherPause() {
-        const offline=teacherControl.failed||(teacherControl.ready&&Date.now()-teacherControl.checkedAt>8000);
-        const view=[teacherControl.blocked,offline,teacherControl.paused].join(':');
+        const offline=teacherControl.unavailable,evening=teacherControl.evening;
+        const view=[teacherControl.blocked,offline,teacherControl.paused,evening].join(':');
         if(view===teacherPauseView)return;
         teacherPauseView=view;
         const overlay=document.getElementById('teacherPause');
         overlay.classList.toggle('hidden',!teacherControl.blocked);
-        document.getElementById('teacherPauseTitle').textContent=offline?'Verbindung unterbrochen':teacherControl.paused?'Wir machen eine Pause':'Einen Moment …';
-        document.getElementById('teacherPauseText').textContent=offline?'Deine Runde wartet hier. Sobald die Verbindung wieder da ist, geht es weiter.':teacherControl.paused?'Schau bitte zu deiner Lehrkraft. Deine Runde bleibt genau hier stehen.':'Die Verbindung zur Lehrkraft wird geprüft.';
+        document.getElementById('teacherPauseTitle').textContent=evening?'Für heute ist Spielpause':offline?'Verbindung unterbrochen':teacherControl.paused?'Wir machen eine Pause':'Einen Moment …';
+        document.getElementById('teacherPauseText').textContent=evening?'Ab 19 Uhr (deutscher Zeit) ruht der Wald. Morgen kannst du wieder spielen.':offline?'Deine Runde wartet hier. Sobald die Verbindung wieder da ist, geht es weiter.':teacherControl.paused?'Schau bitte zu deiner Lehrkraft. Deine Runde bleibt genau hier stehen.':'Die Verbindung zur Lehrkraft wird geprüft.';
       }
       teacherControl.refresh();
       setInterval(()=>teacherControl.refresh(),2000);

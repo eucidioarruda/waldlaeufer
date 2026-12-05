@@ -1,7 +1,7 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {TeacherControl}=require('../teacher-control.js');
-const reply=paused=>({ok:true,json:async()=>({paused})});
+const reply=paused=>({ok:true,json:async()=>({paused,nightLocked:false,serverTime:1000,allowedUntil:10000000})});
 test('initial check blocks play, then central pause and resume preserve the same run',async()=>{
  let paused=false,time=100;const gate=new TeacherControl({now:()=>time,fetcher:async()=>reply(paused)});
  const run={score:90,lives:4,distance:250,turbo:3,elapsed:12};
