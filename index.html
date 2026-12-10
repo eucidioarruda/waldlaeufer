@@ -757,8 +757,10 @@
         gap: 12px;
       }
     }
+    .runner-choice{margin:18px 0 22px;text-align:left}.runner-choice h2{font-size:18px;color:#fde68a;margin:0 0 4px}.runner-choice p{font-size:12px;color:#cbd5e1;line-height:1.4;margin:0 0 9px}.character-picker{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}.character-option{border:2px solid #53667d;border-radius:14px;background:#1e3448;padding:5px 2px 8px;display:flex;flex-direction:column;align-items:center;color:#e2e8f0;cursor:pointer;min-height:98px;box-shadow:none}.character-option img{width:100%;height:68px;object-fit:contain;pointer-events:none}.character-option span{font-size:13px;font-weight:800}.character-option[aria-checked=true]{border-color:#fbbf24;background:#425040;box-shadow:0 0 0 2px #fbbf2422}.character-option:focus-visible{outline:3px solid #7dd3fc;outline-offset:3px}.fox-life-icon{object-fit:contain}.fox-sad-wrap img{object-fit:contain}@media(max-width:600px){.character-picker{gap:4px}.character-option{min-height:82px;padding:4px 1px 6px;border-radius:11px}.character-option img{height:51px}.character-option span{font-size:11px}.runner-choice p{font-size:11px}}
   </style>
 <script src="teacher-control.js?v=2"></script>
+<script src="characters.js?v=1"></script>
 <style>
 #teacherPause{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:rgba(10,25,32,.92);padding:24px;text-align:center;touch-action:none}
 #teacherPause .pause-card{max-width:480px;background:#102e32;border:1px solid #34d399;border-radius:28px;padding:36px 26px;box-shadow:0 24px 80px #0008}
@@ -846,9 +848,10 @@
 
       <h1 class="game-title">WALDLÄUFER</h1>
       <p class="subtitle">
-        Du hast genau <strong>5 Fuchs-Leben</strong>! Springe über moosige Felsen, nutze den <strong>Doppelsprung</strong> über breite Bäche und sammle seltene Beeren!
+        Du hast genau <strong>5 Leben</strong>! Springe über moosige Felsen, nutze den <strong>Doppelsprung</strong> über breite Bäche und sammle seltene Beeren!
       </p>
 
+      <section class="runner-choice"><h2>Wer läuft mit dir?</h2><p>Alle Tiere haben die gleichen Sprünge, das gleiche Tempo und 5 Leben.</p><div class="character-picker" data-character-picker role="radiogroup" aria-label="Dein Lauftier"></div></section>
       <div class="controls-grid">
         <div class="control-item">
           <span class="control-emoji">👆</span>
@@ -894,8 +897,8 @@
         ⚡ So knapp! Dir fehlten nur wenige Punkte bis zum nächsten Rang!
       </div>
 
-      <h2 style="font-size: 30px; font-weight: 900; margin-bottom: 4px;">Starker Lauf! 🦊</h2>
-      <p style="color: #94a3b8; font-size: 14px;">Alle 5 Fuchs-Leben wurden aufgebraucht.</p>
+      <h2 style="font-size: 30px; font-weight: 900; margin-bottom: 4px;">Starker Lauf! <span id="runCharacterEmoji">🦊</span></h2>
+      <p style="color: #94a3b8; font-size: 14px;">Alle 5 Leben wurden aufgebraucht.</p>
 
       <div class="stats-grid">
         <div class="stat-col">
@@ -912,16 +915,16 @@
         </div>
       </div>
 
+      <section class="runner-choice"><h2>Wer läuft mit dir?</h2><p>Alle Tiere haben die gleichen Sprünge, das gleiche Tempo und 5 Leben.</p><div class="character-picker" data-character-picker role="radiogroup" aria-label="Dein Lauftier"></div></section>
       <div class="save-box">
         <div class="save-title">🏆 Dein 3-Buchstaben-Kürzel in die Top-10 eintragen:</div>
         <div class="save-row" style="justify-content: center;">
-          <select id="playerAvatar" class="select-avatar" aria-label="Tier wählen">
-            <option value="🦊">🦊</option>
-            <option value="🐿️">🐿️</option>
-            <option value="🦉">🦉</option>
-            <option value="🐺">🐺</option>
-            <option value="🦌">🦌</option>
-            <option value="🦡">🦡</option>
+          <select id="playerAvatar" class="select-avatar" aria-label="Symbol für die Bestenliste">
+            <option value="🦊">🦊 Fuchs</option>
+            <option value="🐧">🐧 Pinguin</option>
+            <option value="🐻">🐻 Bär</option>
+            <option value="🐦‍⬛">🐦‍⬛ Rabe</option>
+            <option value="🐉">🐉 Drache</option>
           </select>
           <input id="playerNameInput" class="input-initials" type="text" maxlength="3" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="ABC" aria-label="Dein 3-Buchstaben-Kürzel" />
           <button id="btnSaveScore" class="btn-save" type="button">Speichern!</button>
@@ -993,26 +996,7 @@
       </div>
 
       <div class="fox-sad-wrap">
-        <svg viewBox="0 0 140 140" width="126" height="126">
-          <path d="M35 55 L12 78 L42 75 Z" fill="#ea580c" />
-          <path d="M34 59 L18 75 L40 73 Z" fill="#fed7aa" />
-          <path d="M105 55 L128 78 L98 75 Z" fill="#ea580c" />
-          <path d="M106 59 L122 75 L100 73 Z" fill="#fed7aa" />
-          <ellipse cx="70" cy="75" rx="42" ry="36" fill="#f97316" />
-          <path d="M28 76 Q45 108 70 108 Q95 108 112 76 Q92 84 70 84 Q48 84 28 76 Z" fill="#fff7ed" />
-          <path d="M40 56 Q52 50 60 58" stroke="#7c2d12" stroke-width="3.5" fill="none" stroke-linecap="round" />
-          <path d="M100 56 Q88 50 80 58" stroke="#7c2d12" stroke-width="3.5" fill="none" stroke-linecap="round" />
-          <circle cx="51" cy="70" r="12" fill="#1e293b" />
-          <circle cx="89" cy="70" r="12" fill="#1e293b" />
-          <circle cx="47" cy="66" r="4.5" fill="#ffffff" />
-          <circle cx="54" cy="74" r="2" fill="#ffffff" />
-          <circle cx="85" cy="66" r="4.5" fill="#ffffff" />
-          <circle cx="92" cy="74" r="2" fill="#ffffff" />
-          <ellipse cx="70" cy="86" rx="6" ry="4.5" fill="#0f172a" />
-          <path d="M60 98 Q70 91 80 98" stroke="#7c2d12" stroke-width="3" fill="none" stroke-linecap="round" />
-          <ellipse cx="56" cy="118" rx="10" ry="12" fill="#ea580c" stroke="#fff7ed" stroke-width="2" />
-          <ellipse cx="84" cy="118" rx="10" ry="12" fill="#ea580c" stroke="#fff7ed" stroke-width="2" />
-        </svg>
+        <img id="retentionCharacter" width="150" height="110" alt="Dein Lauftier" />
         <div class="tear-drop">💧</div>
       </div>
 
@@ -1042,11 +1026,11 @@
           Bist du wirklich sicher? 😢
         </h3>
         <p style="color: #e2e8f0; font-size: 15px; line-height: 1.45; margin-bottom: 18px;">
-          Der kleine Fuchs bleibt ganz allein im dunklen Wald zurück... 😢
+          <span id="retentionCharacterText">Dein Fuchs wartet im Wald auf dich.</span> 😢
         </p>
 
         <button id="btnStayStep2" class="btn-stay-bribe" type="button">
-          🦊 Okay, ich bleibe!
+          <span id="stayCharacterEmoji">🦊</span> Okay, ich bleibe!
         </button>
 
         <div>
@@ -1061,6 +1045,32 @@
   <script>
     (function () {
       'use strict';
+      const characters=window.WaldCharacters;
+      let selectedCharacter='fox';try{selectedCharacter=characters.readPreference(localStorage);}catch{}
+      let runningCharacter=selectedCharacter;
+      const characterPictures=new Map();
+      function characterPicture(id){
+        if(characterPictures.has(id))return characterPictures.get(id);
+        const picture=document.createElement('canvas');picture.width=200;picture.height=120;const painter=picture.getContext('2d');painter.translate(110,75);painter.scale(1.5,1.5);characters.draw(painter,id,{runCycle:0,grounded:true});const url=picture.toDataURL();characterPictures.set(id,url);return url;
+      }
+      function characterLifePicture(id){
+        const key='life:'+id;if(characterPictures.has(key))return characterPictures.get(key);
+        const picture=document.createElement('canvas');picture.width=64;picture.height=64;const painter=picture.getContext('2d'),framing={fox:[6,50,1.5],penguin:[23,65,1.5],bear:[4,52,1.5],raven:[9,55,1.3],dragon:[2,50,1.3]}[characters.valid(id)];painter.translate(framing[0],framing[1]);painter.scale(framing[2],framing[2]);characters.draw(painter,id);const url=picture.toDataURL();characterPictures.set(key,url);return url;
+      }
+      function renderCharacterPickers(){
+        document.querySelectorAll('[data-character-picker]').forEach(picker=>{
+          picker.innerHTML=characters.choices.map(animal=>'<button type="button" class="character-option" role="radio" aria-checked="'+(animal.id===selectedCharacter)+'" tabindex="'+(animal.id===selectedCharacter?'0':'-1')+'" data-runner="'+animal.id+'"><img src="'+characterPicture(animal.id)+'" alt="" /><span>'+animal.name+'</span></button>').join('');
+          picker.querySelectorAll('[data-runner]').forEach(button=>{
+            const select=id=>{selectedCharacter=characters.valid(id);try{characters.savePreference(localStorage,selectedCharacter);}catch{}if(game.state==='START'){runningCharacter=selectedCharacter;renderFoxLivesUI();}renderCharacterPickers();picker.querySelector('[data-runner="'+selectedCharacter+'"]').focus();};
+            button.onclick=()=>select(button.dataset.runner);
+            button.onkeydown=event=>{const index=characters.choices.findIndex(a=>a.id===button.dataset.runner);let next;if(event.key==='ArrowRight'||event.key==='ArrowDown')next=(index+1)%5;else if(event.key==='ArrowLeft'||event.key==='ArrowUp')next=(index+4)%5;else if(event.key==='Home')next=0;else if(event.key==='End')next=4;else return;event.preventDefault();select(characters.choices[next].id);};
+          });
+        });
+      }
+      function updateRunningCharacterUI(){
+        const animal=characters.choice(runningCharacter);document.getElementById('playerAvatar').value=animal.emoji;document.getElementById('runCharacterEmoji').textContent=animal.emoji;document.getElementById('stayCharacterEmoji').textContent=animal.emoji;document.getElementById('retentionCharacter').src=characterPicture(runningCharacter);document.getElementById('retentionCharacter').alt=animal.name;document.getElementById('retentionCharacterText').textContent='Dein '+animal.name+' wartet im Wald auf dich.';
+      }
+
 
       // =======================================================================
       // 0. GOOGLE SHEETS KLASSEN-BESTENLISTE KONFIGURATION
@@ -1371,27 +1381,7 @@
       // =======================================================================
       // 3. FUCHS-KOPF LEBENSANZEIGE (STRENG 5 LEBEN OBEN RECHTS, KEINE HEILUNG)
       // =======================================================================
-      function createFoxLifeSVG(active) {
-        const earColor = active ? '#ea580c' : '#475569';
-        const innerEar = active ? '#fed7aa' : '#94a3b8';
-        const headColor = active ? '#f97316' : '#475569';
-        const cheekColor = active ? '#fff7ed' : '#cbd5e1';
-        return (
-          '<svg viewBox="0 0 64 64" class="fox-life-icon ' + (active ? '' : 'lost') + '">' +
-            '<polygon points="10,27 15,5 28,20" fill="' + earColor + '" />' +
-            '<polygon points="14,24 17,10 25,20" fill="' + innerEar + '" />' +
-            '<polygon points="54,27 49,5 36,20" fill="' + earColor + '" />' +
-            '<polygon points="50,24 47,10 39,20" fill="' + innerEar + '" />' +
-            '<ellipse cx="32" cy="37" rx="23" ry="19" fill="' + headColor + '" />' +
-            '<path d="M9 37 Q20 55 32 55 Q44 55 55 37 Q43 42 32 42 Q21 42 9 37 Z" fill="' + cheekColor + '" />' +
-            '<circle cx="23" cy="34" r="3.4" fill="#0f172a" />' +
-            '<circle cx="41" cy="34" r="3.4" fill="#0f172a" />' +
-            '<circle cx="24" cy="33" r="1.2" fill="#ffffff" />' +
-            '<circle cx="42" cy="33" r="1.2" fill="#ffffff" />' +
-            '<ellipse cx="32" cy="44" rx="4" ry="3" fill="#0f172a" />' +
-          '</svg>'
-        );
-      }
+      function createFoxLifeSVG(active){return '<img class="fox-life-icon '+(active?'':'lost')+'" src="'+characterLifePicture(runningCharacter)+'" alt="" />';}
 
       function renderFoxLivesUI() {
         const container = document.getElementById('foxLivesContainer');
@@ -1400,7 +1390,7 @@
           html += createFoxLifeSVG(i < game.lives);
         }
         container.innerHTML = html;
-        container.setAttribute('aria-label', game.lives + ' von ' + game.maxLives + ' Fuchs-Leben');
+        container.setAttribute('aria-label', game.lives+' von '+game.maxLives+' Leben · '+characters.choice(runningCharacter).name);container.title=game.maxLives+' Leben · '+characters.choice(runningCharacter).name;
       }
 
       // =======================================================================
@@ -1566,6 +1556,7 @@
       // =======================================================================
       function startGame() {
         if (teacherControl.blocked) return;
+        runningCharacter=selectedCharacter;updateRunningCharacterUI();
         sound.init();
         resizeCanvas();
 
@@ -2679,95 +2670,7 @@
           ctx.fill();
         }
 
-        // Buschiger Schwanz
-        const tailWag = Math.sin(fox.runCycle * 0.9) * 0.28;
-        ctx.save();
-        ctx.translate(-18, 2);
-        ctx.rotate(tailWag - 0.25);
-        ctx.fillStyle = '#ea580c';
-        ctx.beginPath();
-        ctx.ellipse(-18, 0, 22, 11, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#fff7ed';
-        ctx.beginPath();
-        ctx.ellipse(-32, 0, 10, 8, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-
-        // Hinterbeine
-        const legAngle1 = fox.grounded ? Math.sin(fox.runCycle) * 0.78 : 0.5;
-        const legAngle2 = fox.grounded ? Math.sin(fox.runCycle + Math.PI) * 0.78 : -0.4;
-
-        ctx.strokeStyle = '#9a3412';
-        ctx.lineWidth = 6;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(-10, 10);
-        ctx.lineTo(-10 + Math.sin(legAngle1) * 14, 21);
-        ctx.stroke();
-
-        // Körper
-        ctx.fillStyle = '#f97316';
-        ctx.beginPath();
-        ctx.ellipse(0, 2, 22, 14, -0.1, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Weiße Brust
-        ctx.fillStyle = '#fff7ed';
-        ctx.beginPath();
-        ctx.ellipse(13, 3, 10, 9, 0.2, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Vorderbeine
-        ctx.strokeStyle = '#ea580c';
-        ctx.beginPath();
-        ctx.moveTo(12, 10);
-        ctx.lineTo(12 + Math.sin(legAngle2) * 15, 21);
-        ctx.stroke();
-
-        // Kopf & Ohren
-        ctx.save();
-        ctx.translate(18, -10);
-        ctx.fillStyle = '#ea580c';
-        ctx.beginPath();
-        ctx.moveTo(-8, -8);
-        ctx.lineTo(-12, -24);
-        ctx.lineTo(0, -13);
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.beginPath();
-        ctx.moveTo(0, -9);
-        ctx.lineTo(4, -25);
-        ctx.lineTo(10, -11);
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.fillStyle = '#f97316';
-        ctx.beginPath();
-        ctx.ellipse(2, -3, 15, 12, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = '#fff7ed';
-        ctx.beginPath();
-        ctx.ellipse(10, 1, 9, 6, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = '#0f172a';
-        ctx.beginPath();
-        ctx.arc(18, 0, 3, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = '#0f172a';
-        ctx.beginPath();
-        ctx.arc(6, -5, 3, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.arc(7, -6, 1.2, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.restore();
+        characters.draw(ctx,runningCharacter,fox);
         ctx.restore();
       }
 
@@ -2993,6 +2896,7 @@
 
       // Initialisierung beim Laden
       fox.y = groundY;
+      renderCharacterPickers();updateRunningCharacterUI();
       renderFoxLivesUI();
       requestAnimationFrame(gameLoop);
     })();
